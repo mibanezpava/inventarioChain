@@ -11,6 +11,18 @@
 @deviceId = PON_DEVICE_ID_AQUI  
 @assetId = PON_ASSET_ID_AQUI
 
+User/Email: admin@admin.com
+Password: admin
+
+INSERT INTO users (email, password_hash, name, role) 
+VALUES (
+    'admin@seytek.com', 
+    '$2a$10$A4t.C0K43pIt/lQIFm89w.qT9D2E0Q4M2T2POr30R.0lYp6fR8Fv6', 
+    'Admin Seytek', 
+    'admin'
+);
+
+
 ### ----------------------------------------
 ### 1. AUTENTICACIÓN Y DISPOSITIVOS
 ### ----------------------------------------
