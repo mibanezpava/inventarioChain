@@ -1,0 +1,133 @@
+### ========================================
+### API REQUESTS - SEYTEK INVENTARIOS
+### Puedes usar la extensión "REST Client" de VSCode 
+### para ejecutar directamente desde aquí.
+### ========================================
+
+@baseUrl = http://localhost:8080/api/v1
+# Reemplazar cuando te loguees
+@token = PON_TU_TOKEN_AQUI
+# Reemplazar copiando el ID que te devuelve Register Device
+@deviceId = PON_DEVICE_ID_AQUI  
+@assetId = PON_ASSET_ID_AQUI
+
+### ----------------------------------------
+### 1. AUTENTICACIÓN Y DISPOSITIVOS
+### ----------------------------------------
+
+### 1A. Registrar un dispositivo (lector RFID/App)
+# @name registerDevice
+POST {{baseUrl}}/auth/device/register
+Content-Type: application/json
+
+{
+  "serial": "SN-999888777",
+  "model": "C72",
+  "name": "Lector Principal Bodega"
+}
+
+### 1B. Loguearse (Obtener JWT). *Nota: Debes crear el usuario en BD primero.
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@seytek.com",
+  "password": "password123",
+  "device_id": "{{deviceId}}"
+}
+
+### 1C. Refrescar Token
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "EL_REFRESH_TOKEN_AQUI"
+}
+
+### ----------------------------------------
+### 2. ASSETS (ACTIVOS FÍSICOS)
+### ----------------------------------------
+
+### 2A. Crear un Asset Físico (Requiere Auth)
+# @name createAsset
+POST {{baseUrl}}/assets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "code": "INV-1001",
+  "name": "Monitor Dell 27",
+  "description": "Monitor para estación de desarrollo",
+  "epc": "301400000000000000000001",
+  "barcode": "008899889988",
+  "metadata": {
+    "color": "Negro",
+    "departamento": "TI"
+  }
+}
+
+### 2B. Listar todos los Assets
+GET {{baseUrl}}/assets?page=1&limit=10&sort=-created_at
+Authorization: Bearer {{token}}
+
+### 2C. Obtener un Asset por ID específico
+GET {{baseUrl}}/assets/{{assetId}}
+Authorization: Bearer {{token}}
+
+### 2D. Ver historial de lecturas (Scans) de este Asset
+GET {{baseUrl}}/assets/{{assetId}}/history
+Authorization: Bearer {{token}}
+
+
+### ----------------------------------------
+### 3. ESCANEOS (SCANS) Y TIEMPO REAL
+### ----------------------------------------
+
+### 3A. Registrar UN Scan individual en tiempo real
+POST {{baseUrl}}/scans
+Authorization: Bearer {{token}}
+X-Device-ID: {{deviceId}}
+Content-Type: application/json
+
+{
+  "type": "RFID",
+  "epc": "301400000000000000000001",
+  "rssi": -45.5,
+  "lat": 19.4326,
+  "lng": -99.1332,
+  "timestamp": "2026-04-05T12:00:00Z"
+}
+
+### 3B. Sincronización Lotes (Batch Offline) de Android
+### Útil cuando tu App en Android guardó Scans sin WiFi
+POST {{baseUrl}}/scans/batch
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "device_id": "{{deviceId}}",
+  "batch_id": "11111111-2222-3333-4444-555555555555",
+  "events": [
+    {
+      "type": "RFID",
+      "epc": "301400000000000000000001",
+      "rssi": -42.1,
+      "timestamp": "2026-04-05T12:05:01Z"
+    },
+    {
+      "type": "BARCODE",
+      "barcode": "008899889988",
+      "rssi": 0,
+      "timestamp": "2026-04-05T12:05:03Z"
+    }
+  ]
+}
+
+### 3C. Listar todos los eventos de Escaneo
+GET {{baseUrl}}/scans?page=1&limit=20&sort=-created_at
+Authorization: Bearer {{token}}
+
+### 3D. Ver Estadísticas de Lectura
+GET {{baseUrl}}/scans/stats
+Authorization: Bearer {{token}}
